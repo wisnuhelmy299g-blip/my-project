@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Otskin 🍓</title>
+    <!-- Font Cute: Quicksand -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Ikon -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        :root {
+            /* Palet Warna Pastel Lucu */
+            --bg-body: #FFF5F7;      /* Pink sangat muda */
+            --primary: #FF9EAA;      /* Pink Lembut */
+            --primary-dark: #FF758F; /* Pink sedikit lebih gelap untuk hover */
+            --accent: #FFD9B6;       /* Peach/Kuning Lembut */
+            --text: #594A4E;         /* Coklat muda agar tidak terlalu kontras */
+            --white: #FFFFFF;
+            --card-shadow: 0 10px 20px rgba(255, 158, 170, 0.2);
+            --radius-large: 25px;
+            --radius-small: 15px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Quicksand', sans-serif; }
+        
+        body { background-color: var(--bg-body); color: var(--text); padding-bottom: 80px; overflow-x: hidden; }
+        
+        /* --- UTILS --- */
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .grid { display: grid; }
+        .w-full { width: 100%; }
+        .text-center { text-align: center; }
+        
+        button { cursor: pointer; border: none; font-family: 'Quicksand', sans-serif; font-weight: 700; transition: transform 0.1s; }
+        button:active { transform: scale(0.95); }
+
+        /* --- BUTTONS & INPUTS --- */
+        .btn {
+            padding: 12px 25px; border-radius: 50px; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1); color: white;
+            display: inline-flex; align-items: center; gap: 8px; font-size: 1rem;
+        }
+        .btn-primary { background: var(--primary); }
+        .btn-primary:hover { background: var(--primary-dark); }
+        
+        .btn-secondary { background: var(--white); color: var(--primary); border: 2px solid var(--primary); }
+        
+        input, select, textarea {
+            width: 100%; padding: 12px; border: 2px solid #FFE5E8; 
+            border-radius: var(--radius-small); background: var(--white); outline: none;
+            color: var(--text); font-weight: 600;
+        }
+        input:focus { border-color: var(--primary); }
+
+        /* --- NAVIGATION SWITCHER (Floating) --- */
+        .cute-nav {
+            position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%);
+            background: var(--white); padding: 8px; border-radius: 50px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); z-index: 9999;
+            display: flex; gap: 5px;
+        }
+        .cute-nav button {
+            background: transparent; color: #CCC; padding: 10px 20px; border-radius: 40px; font-size: 0.9rem;
+        }
+        .cute-nav button.active { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(255, 158, 170, 0.4); }
+
+        /* ================= STORE VIEW ================= */
+        header.store-header {
+            background: var(--white); padding: 20px 5%; 
+            border-bottom-left-radius: 40px; border-bottom-right-radius: 40px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03); position: sticky; top: 0; z-index: 100;
+        }
+        .logo { font-size: 1.8rem; color: var(--primary-dark); display: flex; align-items: center; gap: 10px; }
+        
+        .hero-section {
+            padding: 40px 5%; text-align: center;
+            background: linear-gradient(180deg, #FFF5F7 0%, #FFFFFF 100%);
+        }
+        .hero-title { font-size: 2.5rem; color: var(--text); margin-bottom: 10px; }
+        .hero-bubble { display: inline-block; background: var(--accent); padding: 5px 15px; border-radius: 20px; font-size: 0.9rem; margin-bottom: 20px; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        
+        .filter-bar { display: flex; justify-content: center; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+        .filter-chip {
+            background: var(--white); border: 2px solid transparent; color: var(--text);
+            padding: 8px 20px; border-radius: 20px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        .filter-chip.active { background: var(--primary); color: white; border-color: var(--primary); }
+        
+        .product-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 30px; }
+        .product-card {
+            background: var(--white); border-radius: var(--radius-large); overflow: hidden;
+            box-shadow: var(--card-shadow); transition: 0.3s; position: relative;
+        }
+        .product-card:hover { transform: translateY(-8px); }
+        .p-img-wrap { height: 280px; width: 100%; background: #FFE5E8; position: relative; overflow: hidden; }
+        .p-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+        .p-info { padding: 20px; text-align: center; }
+        .p-name { font-size: 1.2rem; font-weight: 700; margin-bottom: 5px; color: var(--text); }
+        .p-price { color: var(--primary-dark); font-size: 1.1rem; font-weight: 800; }
+        
+        .add-btn-circle {
+            position: absolute; bottom: 15px; right: 15px;
+            width: 50px; height: 50px; border-radius: 50%; background: var(--primary);
+            color: white; font-size: 1.5rem; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 5px 10px rgba(255, 158, 170, 0.5); border: 3px solid white;
+        }
+
+        /* ================= ADMIN DASHBOARD ================= */
+        #admin-view { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 260px; background: var(--white); padding: 30px 20px;
+            border-right: 2px dashed #FFE5E8; display: flex; flex-direction: column; gap: 15px;
+        }
+        .nav-link {
+            padding: 15px 20px; border-radius: 20px; color: var(--text); font-weight: 600;
+            display: flex; align-items: center; gap: 12px; transition: 0.2s;
+        }
+        .nav-link:hover, .nav-link.active { background: #FFF5F7; color: var(--primary-dark); }
+        
+        .main-panel { flex-grow: 1; padding: 40px; background: #FFF0F3; }
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 25px; margin-bottom: 40px; }
+        .dash-card {
+            background: white; padding: 25px; border-radius: var(--radius-large);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); border: 2px solid #FFE5E8;
+        }
+        .dash-val { font-size: 2.2rem; font-weight: 800; color: var(--primary); margin: 10px 0; }
+
+        .table-box { background: white; border-radius: var(--radius-large); padding: 25px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th { text-align: left; padding: 15px; color: #AAA; font-weight: 700; font-size: 0.9rem; border-bottom: 2px solid #EEE; }
+        td { padding: 15px; border-bottom: 1px solid #FFE5E8; vertical-align: middle; }
+        .thumb { width: 50px; height: 50px; border-radius: 12px; object-fit: cover; }
+
+        /* ================= MODALS ================= */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 149, 166, 0.3); backdrop-filter: blur(5px);
+            z-index: 2000; display: none; align-items: center; justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-box {
+            background: white; width: 90%; max-width: 500px;
+            padding: 30px; border-radius: var(--radius-large);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1); position: relative;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        .close-btn { position: absolute; top: 20px; right: 20px; font-size: 1.5rem; color: #CCC; cursor: pointer; }
+        
+        /* Cart Item Styling */
+        .cart-row { display: flex; align-items: center; gap: 15px; padding: 15px 0; border-bottom: 1px dashed #EEE; }
+        
+        /* Cute QR Payment */
+        .qr-zone { text-align: center; background: #FFF5F7; padding: 25px; border-radius: var(--radius-large); border: 2px dashed var(--primary); margin: 20px 0; }
+        .timer-cute { font-size: 2.5rem; font-weight: 800; color: var(--primary-dark); margin: 15px 0; letter-spacing: 2px; }
+
+        @media (max-width: 768px) {
+            #admin-view { flex-direction: column; }
+            .sidebar { width: 100%; flex-direction: row; overflow-x: auto; padding: 15px; }
+            .main-panel { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Switcher Navigasi Lucu -->
+    <div class="cute-nav">
+        <button onclick="switchView('store')" id="btn-store" class="active">🛍️ Toko</button>
+        <button onclick="switchView('admin')" id="btn-admin">🧁 Admin</button>
+    </div>
+
+    <!-- ================= TO STORE ================= -->
+    <div id="store-view">
+        <header class="store-header flex justify-between items-center">
+            <div class="logo"><i class="ph-fill ph-heart"></i> Otskin</div>
+            <button class="btn btn-secondary" onclick="app.openCart()">
+                <i class="ph ph-shopping-bag"></i> <span id="cart-count">0</span>
+            </button>
+        </header>
+
+        <div class="hero-section">
+            <div class="hero-bubble">✨ Koleksi Baru Telah Tiba!</div>
+            <h1 class="hero-title">Tampil Cantik Hari Ini 💖</h1>
+            <p style="color: var(--text); margin-bottom: 20px;">Temukan busana terimut dengan harga yang manis.</p>
+        </div>
+
+        <div class="container">
+            <!-- Filters -->
+            <div class="filter-bar" id="store-filters">
+                <button class="filter-chip active" onclick="app.filter('All')">Semua</button>
+                <!-- Generated by JS -->
+            </div>
+
+            <!-- Grid -->
+            <div class="grid product-grid" id="store-grid"></div>
+        </div>
+    </div>
+
+    <!-- ================= TO ADMIN ================= -->
+    <div id="admin-view" class="hidden">
+        <aside class="sidebar">
+            <div class="logo" style="margin-bottom: 20px;">Admin 🧁</div>
+            <div class="nav-link active" onclick="app.nav('dash')"><i class="ph ph-chart-pie-slice"></i> Ringkasan</div>
+            <div class="nav-link" onclick="app.nav('prod')"><i class="ph ph-t-shirt"></i> Produk</div>
+            <div class="nav-link" onclick="app.nav('trx')"><i class="ph ph-receipt"></i> Transaksi</div>
+        </aside>
+
+        <main class="main-panel">
+            <div id="adm-dash">
+                <h2 style="margin-bottom: 20px; color: var(--primary-dark);">Laporan Toko 🍭</h2>
+                <div class="dashboard-grid">
+                    <div class="dash-card">
+                        <small>Total Pendapatan</small>
+                        <div class="dash-val" id="stat-rev">Rp 0</div>
+                    </div>
+                    <div class="dash-card">
+                        <small>Pesanan Masuk</small>
+                        <div class="dash-val" id="stat-ord">0</div>
+                    </div>
+                    <div class="dash-card">
+                        <small>Total Produk</small>
+                        <div class="dash-val" id="stat-prod">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adm-prod" class="hidden">
+                <div class="flex justify-between items-center" style="margin-bottom: 20px;">
+                    <h2 style="color: var(--primary-dark);">Manajemen Produk 🌸</h2>
+                    <button class="btn btn-primary" onclick="app.openProdModal()">+ Tambah Baru</button>
+                </div>
+                <div class="table-box">
+                    <table id="prod-table">
+                        <thead>
+                            <tr>
+                                <th>Gambar</th>
+                                <th>Nama</th>
+                                <th>Harga</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="adm-trx" class="hidden">
+                <h2 style="color: var(--primary-dark); margin-bottom: 20px;">Riwayat Transaksi 🧾</h2>
+                <div class="table-box">
+                    <table id="trx-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Tanggal</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ================= MODALS ================= -->
+    
+    <!-- Cart Modal -->
+    <div class="modal-overlay" id="modal-cart">
+        <div class="modal-box">
+            <span class="close-btn" onclick="app.closeModals()">&times;</span>
+            <h2 class="text-center" style="color: var(--primary-dark);">Keranjang Belanja 🛒</h2>
+            <div id="cart-list" style="margin: 20px 0; max-height: 300px; overflow-y: auto;"></div>
+            <div class="flex justify-between items-center" style="border-top: 2px dashed #EEE; padding-top: 15px; margin-bottom: 20px;">
+                <span style="font-weight: 700;">Total:</span>
+                <span class="dash-val" id="cart-total" style="margin:0; font-size: 1.5rem;">Rp 0</span>
+            </div>
+            <button class="btn btn-primary w-full" style="justify-content: center;" onclick="app.startCheckout()">Bayar via QRIS</button>
+        </div>
+    </div>
+
+    <!-- Product Modal (Add) -->
+    <div class="modal-overlay" id="modal-prod">
+        <div class="modal-box">
+            <span class="close-btn" onclick="app.closeModals()">&times;</span>
+            <h2 class="text-center" style="color: var(--primary-dark);">Tambah Produk Baru ✨</h2>
+            <form onsubmit="app.saveProd(event)" style="margin-top: 20px;">
+                <div style="margin-bottom: 15px;">
+                    <label style="font-weight: 700; font-size: 0.9rem;">Nama Produk</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="flex gap-2" style="margin-bottom: 15px;">
+                    <div class="w-full">
+                        <label style="font-weight: 700; font-size: 0.9rem;">Harga</label>
+                        <input type="number" name="price" required>
+                    </div>
+                    <div class="w-full">
+                        <label style="font-weight: 700; font-size: 0.9rem;">Kategori</label>
+                        <select name="cat">
+                            <option>Kaos</option>
+                            <option>Atasan</option>
+                            <option>Rok</option>
+                            <option>Aksesoris</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label style="font-weight: 700; font-size: 0.9rem;">Gambar</label>
+                    <input type="file" onchange="app.handleImg(this)" accept="image/*" required>
+                    <input type="hidden" name="imgBase64" id="img-input-hidden">
+                </div>
+                <button type="submit" class="btn btn-primary w-full" style="justify-content: center;">Simpan Produk</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Payment QR Modal -->
+    <div class="modal-overlay" id="modal-pay">
+        <div class="modal-box text-center">
+            <span class="close-btn" onclick="app.closeModals()">&times;</span>
+            <h3 style="color: var(--primary-dark);">Scan QR untuk Bayar 📱</h3>
+            <p style="color: #888; font-size: 0.9rem;">Mohon lakukan pembayaran dalam waktu</p>
+            
+            <div class="qr-zone">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=PinkBerryPay" style="width: 150px; border-radius: 10px;">
+                <div class="timer-cute" id="pay-timer">05:00</div>
+            </div>
+            
+            <div style="background: #FFF5F7; padding: 15px; border-radius: 15px; margin-bottom: 20px;">
+                <small>Total Tagihan</small>
+                <h2 id="pay-total" style="color: var(--primary-dark);">Rp 0</h2>
+            </div>
+
+            <button class="btn btn-primary w-full" style="justify-content: center;" onclick="app.finishPay()">Sudah Transfer! ✅</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA AWAL CUTE ---
+        const defaultData = [
+            { id: 1, name: "Nirvana", cat: "Atasan", price: 100000, img: "nirvana.jpeg"},
+            { id: 2, name: "Superman", cat: "Atasan", price: 100000, img: "Superman.jpeg" },
+            { id: 3, name: "Cute Pink", cat: "Atasan", price: 110000, img: "pita pnk.jpeg" },
+            { id: 4, name: "Love", cat: "Atasan", price: 100000, img: "musang.jpeg" },
+            { id: 5, name: "MUSANG", cat: "Dress", price: 150000, img: "musang.jpeg" }
+        ];
+
+        const db = {
+            prods: JSON.parse(localStorage.getItem('pb_prods')) || defaultData,
+            trxs: JSON.parse(localStorage.getItem('pb_trxs')) || [],
+            save() {
+                localStorage.setItem('pb_prods', JSON.stringify(this.prods));
+                localStorage.setItem('pb_trxs', JSON.stringify(this.trxs));
+                app.render();
+            }
+        };
+
+        const app = {
+            cart: [],
+            tempImg: null,
+            timer: null,
+
+            init() { this.render(); },
+
+            render() {
+                this.renderStore();
+                this.renderAdmin();
+            },
+
+            // --- STORE RENDER ---
+            renderStore() {
+                // Filters
+                const cats = ['All', ...new Set(db.prods.map(p => p.cat))];
+                document.getElementById('store-filters').innerHTML = cats.map(c => 
+                    `<button class="filter-chip ${c==='All'?'active':''}" onclick="app.filter('${c}')">${c}</button>`
+                ).join('');
+                
+                // Grid (Default All)
+                this.renderGrid(db.prods);
+            },
+
+            filter(cat) {
+                document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+                event.target.classList.add('active');
+                const list = cat === 'All' ? db.prods : db.prods.filter(p => p.cat === cat);
+                this.renderGrid(list);
+            },
+
+            renderGrid(list) {
+                document.getElementById('store-grid').innerHTML = list.map(p => `
+                    <div class="product-card">
+                        <div class="p-img-wrap">
+                            <img src="${p.img}" alt="${p.name}">
+                            <button class="add-btn-circle" onclick="app.addToCart(${p.id})">
+                                <i class="ph-bold ph-plus"></i>
+                            </button>
+                        </div>
+                        <div class="p-info">
+                            <div style="font-size:0.8rem; color:#AAA; text-transform:uppercase;">${p.cat}</div>
+                            <div class="p-name">${p.name}</div>
+                            <div class="p-price">Rp ${p.price.toLocaleString('id-ID')}</div>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            // --- CART LOGIC ---
+            addToCart(id) {
+                const item = db.prods.find(p => p.id === id);
+                this.cart.push(item);
+                document.getElementById('cart-count').innerText = this.cart.length;
+                
+                // Cute feedback
+                const btn = document.querySelector('.store-header .btn');
+                btn.style.transform = 'scale(1.1)';
+                setTimeout(() => btn.style.transform = 'scale(1)', 200);
+            },
+
+            openCart() {
+                const list = document.getElementById('cart-list');
+                const totalEl = document.getElementById('cart-total');
+                if(this.cart.length === 0) {
+                    list.innerHTML = `<div class="text-center" style="color:#CCC; padding:20px;">Keranjang masih kosong nih~ 🧸</div>`;
+                    totalEl.innerText = 'Rp 0';
+                } else {
+                    let total = 0;
+                    list.innerHTML = this.cart.map((item, idx) => {
+                        total += item.price;
+                        return `
+                        <div class="cart-row">
+                            <img src="${item.img}" style="width:50px; height:50px; border-radius:10px; object-fit:cover;">
+                            <div style="flex-grow:1;">
+                                <div style="font-weight:700;">${item.name}</div>
+                                <div style="color:var(--primary); font-weight:600;">Rp ${item.price.toLocaleString('id-ID')}</div>
+                            </div>
+                            <button onclick="app.delCart(${idx})" style="color:#FF758F; font-size:1.2rem;">&times;</button>
+                        </div>`;
+                    }).join('');
+                    totalEl.innerText = 'Rp ' + total.toLocaleString('id-ID');
+                }
+                document.getElementById('modal-cart').classList.add('open');
+            },
+
+            delCart(idx) {
+                this.cart.splice(idx, 1);
+                document.getElementById('cart-count').innerText = this.cart.length;
+                this.openCart();
+            },
+
+            // --- PAYMENT ---
+            startCheckout() {
+                if(this.cart.length === 0) return;
+                this.closeModals();
+                const total = this.cart.reduce((a,b)=>a+b.price, 0);
+                document.getElementById('pay-total').innerText = 'Rp ' + total.toLocaleString('id-ID');
+                document.getElementById('modal-pay').classList.add('open');
+                
+                // Timer
+                let time = 300;
+                const el = document.getElementById('pay-timer');
+                clearInterval(this.timer);
+                this.timer = setInterval(() => {
+                    let m = Math.floor(time/60).toString().padStart(2,'0');
+                    let s = (time%60).toString().padStart(2,'0');
+                    el.innerText = `${m}:${s}`;
+                    if(time <= 0) clearInterval(this.timer);
+                    time--;
+                }, 1000);
+            },
+
+            finishPay() {
+                clearInterval(this.timer);
+                const total = this.cart.reduce((a,b)=>a+b.price, 0);
+                db.trxs.unshift({
+                    id: "TRX-"+Date.now(),
+                    date: new Date().toLocaleString('id-ID'),
+                    total: total,
+                    status: "Lunas 🌟"
+                });
+                this.cart = [];
+                document.getElementById('cart-count').innerText = 0;
+                db.save();
+                this.closeModals();
+                alert("Pembayaran Berhasil! Terima kasih sudah berbelanja di Otskin! 💖");
+            },
+
+            // --- ADMIN LOGIC ---
+            renderAdmin() {
+                // Stats
+                const rev = db.trxs.reduce((a,b)=>a+b.total, 0);
+                document.getElementById('stat-rev').innerText = 'Rp ' + rev.toLocaleString('id-ID');
+                document.getElementById('stat-ord').innerText = db.trxs.length;
+                document.getElementById('stat-prod').innerText = db.prods.length;
+
+                // Product Table
+                document.querySelector('#prod-table tbody').innerHTML = db.prods.map(p => `
+                    <tr>
+                        <td><img src="${p.img}" class="thumb"></td>
+                        <td><b>${p.name}</b><br><small>${p.cat}</small></td>
+                        <td>Rp ${p.price.toLocaleString('id-ID')}</td>
+                        <td><button onclick="app.delProd(${p.id})" style="color:#FF758F;">Hapus</button></td>
+                    </tr>
+                `).join('');
+
+                // Trx Table
+                document.querySelector('#trx-table tbody').innerHTML = db.trxs.map(t => `
+                    <tr>
+                        <td><small>${t.id}</small></td>
+                        <td>${t.date}</td>
+                        <td><b>Rp ${t.total.toLocaleString('id-ID')}</b></td>
+                        <td><span style="background:#E8F5E9; color:#2E7D32; padding:5px 10px; border-radius:15px; font-size:0.8rem; font-weight:700;">${t.status}</span></td>
+                    </tr>
+                `).join('');
+            },
+
+            nav(page) {
+                document.getElementById('adm-dash').classList.add('hidden');
+                document.getElementById('adm-prod').classList.add('hidden');
+                document.getElementById('adm-trx').classList.add('hidden');
+                document.getElementById('adm-'+page).classList.remove('hidden');
+                
+                document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+                event.currentTarget.classList.add('active');
+            },
+
+            openProdModal() { document.getElementById('modal-prod').classList.add('open'); },
+            
+            handleImg(input) {
+                if (input.files && input.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = e => {
+                        this.tempImg = e.target.result;
+                        document.getElementById('img-input-hidden').value = e.target.result;
+                    }
+                    reader.readAsDataURL(input.files[0]);
+                }
+            },
+
+            saveProd(e) {
+                e.preventDefault();
+                const f = e.target;
+                db.prods.push({
+                    id: Date.now(),
+                    name: f.name.value,
+                    cat: f.cat.value,
+                    price: parseInt(f.price.value),
+                    img: this.tempImg || `https://picsum.photos/seed/${Date.now()}/400/500`
+                });
+                db.save();
+                this.closeModals();
+                alert("Produk baru berhasil ditambahkan! 🎉");
+            },
+
+            delProd(id) {
+                if(confirm("Yakin hapus produk ini?")) {
+                    db.prods = db.prods.filter(p => p.id !== id);
+                    db.save();
+                }
+            },
+
+            closeModals() {
+                document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open'));
+                clearInterval(this.timer);
+            }
+        };
+
+        // Switcher
+        function switchView(v) {
+            document.getElementById('store-view').classList.toggle('hidden', v !== 'store');
+            document.getElementById('admin-view').classList.toggle('hidden', v !== 'admin');
+            document.getElementById('btn-store').classList.toggle('active', v === 'store');
+            document.getElementById('btn-admin').classList.toggle('active', v === 'admin');
+            if(v==='admin') app.renderAdmin();
+        }
+
+        app.init();
+    </script>
+</body>
+</html>
